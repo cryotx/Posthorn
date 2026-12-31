@@ -40,7 +40,7 @@ func TestManagedProviderEncryptedPersistenceAndReplacement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer closeTestStore(t, s)
 	list, err := s.ListManagedProviders()
 	if err != nil || len(list) != 1 {
 		t.Fatalf("list len %d err %v", len(list), err)
@@ -66,7 +66,7 @@ func TestManagedProviderMissingOrMismatchedKeyFailsClosed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer closeTestStore(t, s)
 	p := ManagedProvider{Name: "p", Type: "resend", Sender: "sender@example.org", Settings: map[string]string{"api_key": "secret"}, Enabled: true}
 	if err := s.SaveManagedProvider(p); err != nil {
 		t.Fatal(err)
@@ -106,7 +106,7 @@ func TestManagedProviderCiphertextBoundToName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer closeTestStore(t, s)
 	if err := s.SaveManagedProvider(ManagedProvider{Name: "a", Type: "resend", Sender: "s@example.org", Settings: map[string]string{"api_key": "secret"}}); err != nil {
 		t.Fatal(err)
 	}

@@ -2,12 +2,19 @@ package storage
 
 import "testing"
 
+func closeTestStore(t *testing.T, s *Store) {
+	t.Helper()
+	if err := s.Close(); err != nil {
+		t.Errorf("close store: %v", err)
+	}
+}
+
 func TestManagedProjectTablePreservesSchemaCompatibility(t *testing.T) {
 	s, err := Open(Config{Path: t.TempDir() + "/database.db"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer s.Close()
+	defer closeTestStore(t, s)
 	var version int
 	if err := s.db.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
 		t.Fatal(err)

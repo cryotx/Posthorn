@@ -149,7 +149,7 @@ func TestDeadLetters_RequeuePutsItBackOnTheQueue(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(due) != 1 || due[0].Submission.ID != "dead" {
+	if len(due) != 1 || due[0].ID != "dead" {
 		t.Errorf("claimed %+v, want the requeued message due immediately", due)
 	}
 }

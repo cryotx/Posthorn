@@ -15,7 +15,11 @@ func TestManagedProjectLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Errorf("close store: %v", err)
+		}
+	})
 	registry, err := Build(nil)
 	if err != nil {
 		t.Fatal(err)
@@ -55,7 +59,10 @@ func TestManagedProjectLifecycle(t *testing.T) {
 	if _, err := registry.Authenticate(newKey); err != nil {
 		t.Fatal(err)
 	}
-	restarted, _ := Build(nil)
+	restarted, err := Build(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	restored, err := NewManager(restarted, store, "sender@example.com")
 	if err != nil {
 		t.Fatal(err)
@@ -87,9 +94,19 @@ func TestManagedConcurrentReadAndRotate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
-	r, _ := Build(nil)
-	m, _ := NewManager(r, store, "sender@example.com")
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Errorf("close store: %v", err)
+		}
+	})
+	r, err := Build(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := NewManager(r, store, "sender@example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
 	key, err := m.Create("app")
 	if err != nil {
 		t.Fatal(err)
@@ -100,7 +117,14 @@ func TestManagedConcurrentReadAndRotate(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < 50; j++ {
-				r.Authenticate(key)
+				// The first rotation invalidates the original key.
+				if _, err := r.Authenticate(key); err != nil {
+					var authErr *AuthError
+					if !errors.As(err, &authErr) || authErr.Reason != "unknown_key" {
+						t.Errorf("authenticate during rotation: %v", err)
+						return
+					}
+				}
 				r.Names()
 				for _, p := range r.All() {
 					p.KeyFingerprint()
@@ -110,10 +134,10 @@ func TestManagedConcurrentReadAndRotate(t *testing.T) {
 			}
 		}()
 	}
+	defer wg.Wait()
 	for i := 0; i < 10; i++ {
 		if _, err := m.Rotate("app"); err != nil {
 			t.Fatal(err)
 		}
 	}
-	wg.Wait()
 }

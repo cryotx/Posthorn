@@ -148,8 +148,10 @@ func TestBreaker_ProbeSuccessCloses(t *testing.T) {
 	if got := b.State(); got != CircuitClosed {
 		t.Errorf("State() = %v, want closed after probe success", got)
 	}
-	if !b.Allow() || !b.Allow() {
-		t.Error("closed circuit should admit unlimited sends")
+	for i := 1; i <= 2; i++ {
+		if !b.Allow() {
+			t.Errorf("closed circuit rejected send %d after probe success", i)
+		}
 	}
 }
 

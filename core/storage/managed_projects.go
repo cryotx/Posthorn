@@ -1,6 +1,9 @@
 package storage
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 type ManagedProject struct {
 	Name        string
@@ -8,13 +11,16 @@ type ManagedProject struct {
 	KeyDigest   []byte
 }
 
-func (s *Store) ManagedProjects() ([]ManagedProject, error) {
+func (s *Store) ManagedProjects() (out []ManagedProject, err error) {
 	rows, err := s.db.Query(`SELECT name, default_from, key_digest FROM managed_projects ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	var out []ManagedProject
+	defer func() {
+		if closeErr := rows.Close(); closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
+	}()
 	for rows.Next() {
 		var p ManagedProject
 		if err := rows.Scan(&p.Name, &p.DefaultFrom, &p.KeyDigest); err != nil {
