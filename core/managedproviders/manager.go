@@ -114,7 +114,7 @@ func build(r storage.ManagedProvider) (*transport.Provider, error) {
 		case "eu":
 			settings["base_url"] = "https://api.eu.mailgun.net"
 		default:
-			return nil, fmt.Errorf("Mailgun 区域必须为 us 或 eu")
+			return nil, fmt.Errorf("请选择有效的 Mailgun 区域（us 或 eu）")
 		}
 		delete(settings, "mailgun_region")
 	}

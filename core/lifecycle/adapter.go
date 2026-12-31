@@ -413,7 +413,7 @@ func unifyResend(kind string) EventType {
 func derivedEventKey(parts ...any) string {
 	h := sha256.New()
 	for _, p := range parts {
-		fmt.Fprintf(h, "%v\x00", p)
+		_, _ = fmt.Fprintf(h, "%v\x00", p) // hash.Hash.Write never returns an error.
 	}
 	return "d_" + hex.EncodeToString(h.Sum(nil)[:16])
 }

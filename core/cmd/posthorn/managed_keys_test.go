@@ -18,7 +18,11 @@ func TestManagedProjectCreatedAfterMuxStarts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Errorf("close store: %v", err)
+		}
+	})
 	logger := buildLogger(config.LoggingConfig{})
 	gate := storage.NewGate(store, logger)
 	projects, err := project.Build(nil)

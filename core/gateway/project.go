@@ -235,17 +235,6 @@ func (g *idemGuard) complete(messageID string, rw *recordingResponseWriter) {
 	}
 }
 
-// release hands the key back when nothing was recorded, so a crash or
-// an early return does not hold it for the full TTL.
-func (g *idemGuard) release() {
-	if !g.active || g.handler.storageGate == nil || !g.handler.storageGate.Healthy() {
-		return
-	}
-	if err := g.handler.storageGate.Store().ReleaseIdempotent(g.key, g.scope); err != nil {
-		g.handler.storageGate.ReportError(err)
-	}
-}
-
 // bearerToken extracts the Authorization: Bearer credential.
 func bearerToken(r *http.Request) (string, bool) {
 	header := r.Header.Get("Authorization")

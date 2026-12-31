@@ -309,17 +309,26 @@ func TestProjectUsage_IndependentFromProviderQuota(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	proj, _, _ := s.ProjectUsageAt("novel", "2026-09-07", "2026-09")
-	prov, _ := s.ProviderUsageAt("resend", "2026-09-07", "2026-09")
-	if proj.Success != 5 || prov.UsedToday != 5 {
+	proj, _, err := s.ProjectUsageAt("novel", "2026-09-07", "2026-09")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov, err := s.ProviderUsageAt("resend", "2026-09-07", "2026-09")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := transport.ProviderUsage{Provider: "resend", UsedToday: 5, UsedMonth: 5}
+	if proj.Success != 5 || prov != want {
 		t.Fatalf("project=%+v provider=%+v", proj, prov)
 	}
 	// Neither name resolves in the other's table.
-	empty, _, _ := s.ProjectUsageAt("resend", "2026-09-07", "2026-09")
+	empty, _, err := s.ProjectUsageAt("resend", "2026-09-07", "2026-09")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if empty.Success != 0 {
 		t.Error("a provider name resolved in the project usage table")
 	}
-	var _ transport.ProviderUsage = prov
 }
 
 // --- migration ---------------------------------------------------------

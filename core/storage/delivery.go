@@ -269,7 +269,7 @@ func refreshAggregate(tx *sql.Tx, messageID string, known []string) error {
 			positive++
 		}
 	}
-	agg := AggPending
+	var agg string
 	switch {
 	case pending > 0:
 		agg = AggPending
